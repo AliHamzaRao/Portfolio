@@ -1,27 +1,29 @@
-import Header from "../components/Header"
-import Hero from "../components/Hero"
-import About from "../components/About"
-import Skills from "../components/Skills"
-import Experience from "../components/Experience"
-import Projects from "../components/Projects"
-import Education from "../components/Education"
-import Testimonials from "../components/Testimonials"
-import Contact from "../components/Contact"
-import Footer from "../components/Footer"
+import XrayThemeProvider from "@/components/xray/ThemeProvider"
+import { ShatterProvider } from "@/components/xray/ShatterTransition"
+import ThemeCustomizer from "@/components/xray/ThemeCustomizer"
+import XrayHero from "@/components/xray/XrayHero"
+import XrayExperience from "@/components/xray/XrayExperience"
+import XrayProjects from "@/components/xray/XrayProjects"
+import XrayContact from "@/components/xray/XrayContact"
+
+export const metadata = {
+  title: "Ali Hamza Rao — Senior Frontend Engineer & Frontend Lead",
+  description:
+    "I build the part users actually touch. Frontend lead across SaaS, enterprise and healthcare — Vue, Nuxt, React, Angular.",
+}
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-slate-900 text-white">
-      <Header />
-      <Hero />
-      <About />
-      <Skills />
-      <Experience />
-      <Projects />
-      <Education />
-      <Testimonials />
-      <Contact />
-      <Footer />
-    </main>
+    <XrayThemeProvider>
+      <ShatterProvider>
+        <main>
+          <XrayHero />
+          <XrayExperience />
+          <XrayProjects />
+          <XrayContact />
+        </main>
+        <ThemeCustomizer />
+      </ShatterProvider>
+    </XrayThemeProvider>
   )
 }

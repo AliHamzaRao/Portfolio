@@ -62,10 +62,7 @@ export default function EditEducationPage({
 
   return (
 
-    <AdminLayout><div className="container mx-auto py-8">
-      <h1 className="text-2xl font-bold mb-6">Edit Education</h1>
-      <EducationForm initialData={education} onSubmit={handleSubmit} />
-    </div></AdminLayout>
+    <AdminLayout><EducationForm initialData={education} onSubmit={handleSubmit} /></AdminLayout>
   );
 }
 

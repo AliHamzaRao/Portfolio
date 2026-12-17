@@ -1,15 +1,11 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ImageUpload } from "@/components/ui/image-upload"
 import { useToast } from "@/components/ui/use-toast"
-import { Star, StarOff } from "lucide-react"
+import { Star } from "lucide-react"
+import { FieldTable, Field } from "@/components/admin/form-kit"
 
 interface TestimonialFormProps {
   initialData?: any
@@ -28,126 +24,48 @@ export function TestimonialForm({ initialData, onSubmit, isSubmitting = false }:
     rating: initialData?.rating || 5,
     order: initialData?.order || 0,
   })
+  const set = (k: string, v: any) => setFormData((f) => ({ ...f, [k]: v }))
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    try {
-      await onSubmit(formData)
-      toast({
-        title: "Success",
-        description: "Testimonial saved successfully",
-      })
-    } catch (error) {
-      console.error("Error submitting form:", error)
-      toast({
-        title: "Error",
-        description: "Failed to save testimonial",
-        variant: "destructive",
-      })
-    }
-  }
-
-  const handleRatingChange = (rating: number) => {
-    setFormData({ ...formData, rating })
+    try { await onSubmit(formData) }
+    catch { toast({ title: "Error", description: "Failed to save testimonial", variant: "destructive" }) }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>Client Image</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ImageUpload
-            value={formData.image ? [formData.image] : []}
-            onChange={(url) => setFormData({ ...formData, image: url })}
-            onRemove={() => setFormData({ ...formData, image: "" })}
-          />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Testimonial Details</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="name">Client Name</label>
-            <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              required
-            />
+    <form onSubmit={handleSubmit}>
+      <FieldTable>
+        <Field name="image" type="blob url" renders="the avatar">
+          <ImageUpload value={formData.image ? [formData.image] : []} onChange={(urls) => set("image", urls[0] || "")} onRemove={() => set("image", "")} />
+        </Field>
+        <Field name="name" type="string · required" renders="the name">
+          <input className="xray-input" value={formData.name} onChange={(e) => set("name", e.target.value)} required />
+        </Field>
+        <Field name="position" type="string · required" renders="· role in the meta">
+          <input className="xray-input" value={formData.position} onChange={(e) => set("position", e.target.value)} required />
+        </Field>
+        <Field name="company" type="string · required" renders="· company in the meta">
+          <input className="xray-input" value={formData.company} onChange={(e) => set("company", e.target.value)} required />
+        </Field>
+        <Field name="content" type="text · required" renders="the quote body">
+          <textarea className="xray-textarea" value={formData.content} onChange={(e) => set("content", e.target.value)} rows={5} required />
+        </Field>
+        <Field name="rating" type="number · 1–5" renders="the star row">
+          <div style={{ display: "flex", gap: 4 }}>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button key={star} type="button" onClick={() => set("rating", star)} style={{ background: "none", border: 0, cursor: "pointer", padding: 2 }}>
+                <Star className="h-6 w-6" style={{ color: star <= formData.rating ? "#4BE3C1" : "#23303A", fill: star <= formData.rating ? "#4BE3C1" : "transparent" }} />
+              </button>
+            ))}
           </div>
-
-          <div className="space-y-2">
-            <label htmlFor="position">Position</label>
-            <Input
-              id="position"
-              value={formData.position}
-              onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="company">Company</label>
-            <Input
-              id="company"
-              value={formData.company}
-              onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="content">Testimonial Content</label>
-            <Textarea
-              id="content"
-              value={formData.content}
-              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              required
-              rows={5}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label>Rating</label>
-            <div className="flex items-center space-x-1">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => handleRatingChange(star)}
-                  className="focus:outline-none"
-                >
-                  {star <= formData.rating ? (
-                    <Star className="h-6 w-6 fill-yellow-400 text-yellow-400" />
-                  ) : (
-                    <StarOff className="h-6 w-6 text-gray-300" />
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="order">Display Order</label>
-            <Input
-              id="order"
-              type="number"
-              value={formData.order}
-              onChange={(e) => setFormData({ ...formData, order: Number.parseInt(e.target.value) })}
-              required
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Saving..." : "Save Testimonial"}
-      </Button>
+        </Field>
+        <Field name="order" type="number" renders="sort position">
+          <input className="xray-input" type="number" value={formData.order} onChange={(e) => set("order", Number.parseInt(e.target.value) || 0)} />
+        </Field>
+      </FieldTable>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 18 }}>
+        <button type="submit" className="xray-save" disabled={isSubmitting}>{isSubmitting ? "writing…" : "Save testimonial"}</button>
+      </div>
     </form>
   )
 }

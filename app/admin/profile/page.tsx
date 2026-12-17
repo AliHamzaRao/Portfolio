@@ -54,10 +54,7 @@ export default function ProfilePage() {
 
   return (
     <AdminLayout>
-      <div className="container mx-auto py-8">
-        <h1 className="text-2xl font-bold mb-6">Edit Profile</h1>
-        <ProfileForm initialData={profile} onSubmit={handleSubmit} />
-      </div>
+      <ProfileForm initialData={profile} onSubmit={handleSubmit} />
     </AdminLayout>
   )
 }

@@ -29,10 +29,7 @@ export default function NewExperiencePage() {
 
   return (
     <AdminLayout>
-      <div className="container mx-auto py-8">
-        <h1 className="text-2xl font-bold mb-6">Add New Experience</h1>
-        <ExperienceForm onSubmit={handleSubmit} />
-      </div>
+      <ExperienceForm onSubmit={handleSubmit} />
     </AdminLayout>
   )
 }

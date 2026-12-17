@@ -1,433 +1,171 @@
-"use client";
+"use client"
 
-import type React from "react";
+import type React from "react"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { ImageUpload } from "@/components/ui/image-upload"
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ProfileImage } from "@/components/ui/profile-image"
+import { useToast } from "@/components/ui/use-toast"
+import { fetchSocialPlatforms, type SocialPlatform } from "@/lib/social-platform"
+import { X, Plus } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { useEffect, useMemo, useState } from "react"
+import { FieldTable, Field, FormHead } from "@/components/admin/form-kit"
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import { ImageUpload } from "@/components/ui/image-upload";
-import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { ProfileImage } from "@/components/ui/profile-image";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/components/ui/use-toast";
-import {
-  fetchSocialPlatforms,
-  type SocialPlatform,
-} from "@/lib/social-platform";
-import { X } from "lucide-react";
-import { useEffect, useState } from "react";
-
-interface SocialLink {
-  platform: string;
-  url: string;
-  icon: string;
-}
-
-interface ProfileFormProps {
-  initialData?: any;
-  onSubmit: (data: any) => Promise<void>;
-}
+interface SocialLink { platform: string; url: string; icon: string }
+interface ProfileFormProps { initialData?: any; onSubmit: (data: any) => Promise<void> }
 
 export function ProfileForm({ initialData, onSubmit }: ProfileFormProps) {
-  const { toast } = useToast();
-  const [formData, setFormData] = useState({
+  const { toast } = useToast()
+  const router = useRouter()
+  const initial = useMemo(() => ({
     name: initialData?.name || "",
     title: initialData?.title || "",
+    headline: initialData?.headline || "",
     description: initialData?.description || "",
-    aboutMe: initialData?.aboutMe || "", // added about me field
+    aboutMe: initialData?.aboutMe || "",
     email: initialData?.email || "",
     phone: initialData?.phone || "",
     location: initialData?.location || "",
     image: initialData?.image || "",
     availabilityStatus: initialData?.availabilityStatus || "",
     metrics: Array.isArray(initialData?.metrics) ? initialData.metrics : [],
-    socialLinks: Array.isArray(initialData?.socialLinks)
-      ? initialData.socialLinks
-      : [],
-  });
+    socialLinks: Array.isArray(initialData?.socialLinks) ? initialData.socialLinks : [],
+  }), [initialData])
+  const [formData, setFormData] = useState(initial)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [newMetric, setNewMetric] = useState({ value: "", label: "" })
+  const [newSocialLink, setNewSocialLink] = useState<SocialLink>({ platform: "", url: "", icon: "" })
+  const [platforms, setPlatforms] = useState<SocialPlatform[]>([])
+  const [searchQuery, setSearchQuery] = useState("")
+  const [openPlatformSelect, setOpenPlatformSelect] = useState(false)
 
-  const [newMetric, setNewMetric] = useState({ value: "", label: "" });
-
-  const addMetric = () => {
-    if (newMetric.value && newMetric.label) {
-      setFormData({
-        ...formData,
-        metrics: [...formData.metrics, { ...newMetric }],
-      });
-      setNewMetric({ value: "", label: "" });
-    }
-  };
-
-  const removeMetric = (index: number) => {
-    setFormData({
-      ...formData,
-      metrics: formData.metrics.filter((_: any, i: number) => i !== index),
-    });
-  };
-
-  const [newSocialLink, setNewSocialLink] = useState<SocialLink>({
-    platform: "",
-    url: "",
-    icon: "",
-  });
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const [platforms, setPlatforms] = useState<SocialPlatform[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [openPlatformSelect, setOpenPlatformSelect] = useState(false);
+  const set = (k: string, v: any) => setFormData((f) => ({ ...f, [k]: v }))
+  const eq = (a: any, b: any) => JSON.stringify(a ?? "") === JSON.stringify(b ?? "")
+  const dirty = (k: keyof typeof initial) => !eq((formData as any)[k], (initial as any)[k])
+  const dirtyCount = useMemo(() => (Object.keys(initial) as (keyof typeof initial)[]).filter(dirty).length, [formData, initial])
 
   useEffect(() => {
-    if (searchQuery) {
-      const delayDebounceFn = setTimeout(() => {
-        fetchSocialPlatforms(searchQuery).then(setPlatforms);
-      }, 300);
+    if (!searchQuery) return
+    const t = setTimeout(() => { fetchSocialPlatforms(searchQuery).then(setPlatforms) }, 300)
+    return () => clearTimeout(t)
+  }, [searchQuery])
 
-      return () => clearTimeout(delayDebounceFn);
-    }
-  }, [searchQuery]);
+  const addMetric = () => {
+    if (newMetric.value && newMetric.label) { set("metrics", [...formData.metrics, { ...newMetric }]); setNewMetric({ value: "", label: "" }) }
+  }
+  const addSocialLink = () => {
+    if (newSocialLink.platform && newSocialLink.url) { set("socialLinks", [...formData.socialLinks, { ...newSocialLink }]); setNewSocialLink({ platform: "", url: "", icon: "" }) }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      await onSubmit(formData);
-      toast({
-        title: "Success",
-        description: "Profile updated successfully",
-      });
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      toast({
-        title: "Error",
-        description: "Failed to update profile",
-        variant: "destructive",
-      });
-    }
-    setIsSubmitting(false);
-  };
-
-  const addSocialLink = () => {
-    if (newSocialLink.platform && newSocialLink.url) {
-      setFormData({
-        ...formData,
-        socialLinks: [...formData.socialLinks, { ...newSocialLink }],
-      });
-      setNewSocialLink({ platform: "", url: "", icon: "" });
-    }
-  };
-
-  const removeSocialLink = (index: number) => {
-    setFormData({
-      ...formData,
-      socialLinks: formData.socialLinks.filter((_: any, i: any) => i !== index),
-    });
-  };
+    e.preventDefault()
+    setIsSubmitting(true)
+    try { await onSubmit(formData); toast({ title: "Saved", description: "Profile updated" }) }
+    catch { toast({ title: "Error", description: "Failed to update profile", variant: "destructive" }) }
+    setIsSubmitting(false)
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      {/* Image Upload Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile Image</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ImageUpload
-            value={formData.image ? [formData.image] : []}
-            onChange={(url) => setFormData({ ...formData, image: url })}
-            onRemove={() => setFormData({ ...formData, image: "" })}
-          />
-          {formData.image && (
-            <div className="flex justify-center mt-4">
-              <ProfileImage
-                src={formData.image}
-                alt="Profile Preview"
-                size="xl"
-              />
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Personal Information Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Personal Information</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Existing personal information fields */}
-          <div className="space-y-2">
-            <label htmlFor="name">Full Name</label>
-            <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="title">Professional Title</label>
-            <Input
-              id="title"
-              value={formData.title}
-              onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
-              }
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="description">Short Description</label>
-            <Textarea
-              id="description"
-              value={formData.description}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
-              placeholder="A brief description that appears in the hero section"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="availabilityStatus">Availability Status</label>
-            <Input
-              id="availabilityStatus"
-              value={formData.availabilityStatus}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  availabilityStatus: e.target.value,
-                })
-              }
-              placeholder="e.g. Available for new initiatives"
-            />
-            <p className="text-xs text-muted-foreground">
-              Shown as a status pill in the hero. Leave blank to hide it.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="aboutMe">About Me Section</label>
-            <Textarea
-              id="aboutMe"
-              value={formData.aboutMe}
-              onChange={(e) =>
-                setFormData({ ...formData, aboutMe: e.target.value })
-              }
-              placeholder="Detailed about me section that appears in the About section"
-              className="h-32"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="email">Email</label>
-            <Input
-              id="email"
-              type="email"
-              value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="phone">Phone</label>
-            <Input
-              id="phone"
-              value={formData.phone}
-              onChange={(e) =>
-                setFormData({ ...formData, phone: e.target.value })
-              }
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="location">Location</label>
-            <Input
-              id="location"
-              value={formData.location}
-              onChange={(e) =>
-                setFormData({ ...formData, location: e.target.value })
-              }
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Hero Metrics Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Hero Metrics</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Key stats shown beneath the hero (e.g. value "6+", label "Years of
-            experience").
-          </p>
-          <div className="flex gap-2">
-            <Input
-              placeholder="Value (e.g. 6+)"
-              className="w-[140px]"
-              value={newMetric.value}
-              onChange={(e) =>
-                setNewMetric({ ...newMetric, value: e.target.value })
-              }
-            />
-            <Input
-              placeholder="Label (e.g. Years of experience)"
-              value={newMetric.label}
-              onChange={(e) =>
-                setNewMetric({ ...newMetric, label: e.target.value })
-              }
-            />
-            <Button type="button" onClick={addMetric}>
-              Add
-            </Button>
-          </div>
-          <div className="space-y-2">
-            {formData.metrics.map(
-              (metric: { value: string; label: string }, index: number) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-2 bg-secondary p-2 rounded"
-                >
-                  <span className="font-semibold w-[140px]">
-                    {metric.value}
-                  </span>
-                  <span className="flex-1">{metric.label}</span>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon"
-                    onClick={() => removeMetric(index)}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
+    <form onSubmit={handleSubmit}>
+      <div style={{ maxWidth: 940, margin: "0 auto" }}>
+        <FormHead
+          collection="collection / profile"
+          title="Profile"
+          isEdit
+          endpoint="/api/profile"
+          dirtyCount={dirtyCount}
+          submitting={isSubmitting}
+          onDiscard={() => router.push("/admin/dashboard")}
+        />
+        <FieldTable>
+          <Field name="image" type="blob url" renders="the hero portrait (4:5)" dirty={dirty("image")}>
+            <ImageUpload value={formData.image ? [formData.image] : []} onChange={(urls) => set("image", urls[0] || "")} onRemove={() => set("image", "")} />
+            {formData.image ? <div style={{ marginTop: 10 }}><ProfileImage src={formData.image} alt="Preview" size="xl" /></div> : null}
+          </Field>
+          <Field name="name" type="string · required" renders="the logo & page title" dirty={dirty("name")}>
+            <input className="xray-input" value={formData.name} onChange={(e) => set("name", e.target.value)} required />
+          </Field>
+          <Field name="title" type="string · required" renders="the hero eyebrow" dirty={dirty("title")}>
+            <input className="xray-input" value={formData.title} onChange={(e) => set("title", e.target.value)} required />
+          </Field>
+          <Field name="headline" type="string · ≤ 48" renders="the big hero headline" dirty={dirty("headline")}>
+            <input className="xray-input" style={{ fontFamily: "var(--font-display), 'Bricolage Grotesque', sans-serif", fontSize: 18 }} value={formData.headline} onChange={(e) => set("headline", e.target.value)} placeholder="I build the part you actually touch." />
+          </Field>
+          <Field name="description" type="text · required" renders="the hero lede" dirty={dirty("description")}>
+            <textarea className="xray-textarea" value={formData.description} onChange={(e) => set("description", e.target.value)} required />
+          </Field>
+          <Field name="availabilityStatus" type="string" renders="the status pill (blank = hidden)" dirty={dirty("availabilityStatus")}>
+            <input className="xray-input" value={formData.availabilityStatus} onChange={(e) => set("availabilityStatus", e.target.value)} placeholder="e.g. Open to senior frontend & lead roles" />
+          </Field>
+          <Field name="aboutMe" type="text" renders="the About section" dirty={dirty("aboutMe")}>
+            <textarea className="xray-textarea" style={{ minHeight: 120 }} value={formData.aboutMe} onChange={(e) => set("aboutMe", e.target.value)} />
+          </Field>
+          <Field name="email" type="email · required" renders="the contact email" dirty={dirty("email")}>
+            <input className="xray-input" type="email" value={formData.email} onChange={(e) => set("email", e.target.value)} required />
+          </Field>
+          <Field name="phone" type="string" renders="the contact phone" dirty={dirty("phone")}>
+            <input className="xray-input" value={formData.phone} onChange={(e) => set("phone", e.target.value)} />
+          </Field>
+          <Field name="location" type="string" renders="· location in the hero" dirty={dirty("location")}>
+            <input className="xray-input" value={formData.location} onChange={(e) => set("location", e.target.value)} />
+          </Field>
+          <Field name="metrics" type={`{value,label}[] · ${formData.metrics.length}`} renders="the hero stat row" dirty={dirty("metrics")}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: formData.metrics.length ? 8 : 0 }}>
+              {formData.metrics.map((m: any, i: number) => (
+                <div key={i} className="xray-chip" style={{ justifyContent: "space-between" }}>
+                  <span><b style={{ color: "#4BE3C1" }}>{m.value}</b> · {m.label}</span>
+                  <button type="button" onClick={() => set("metrics", formData.metrics.filter((_: any, j: number) => j !== i))} style={{ color: "#8FA3A0", display: "inline-flex" }}><X className="h-3 w-3" /></button>
                 </div>
-              )
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Social Links Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Social Links</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-4">
-            <div className="flex gap-2">
-              <Popover
-                open={openPlatformSelect}
-                onOpenChange={setOpenPlatformSelect}
-              >
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input className="xray-input" style={{ width: 110 }} placeholder="6+" value={newMetric.value} onChange={(e) => setNewMetric({ ...newMetric, value: e.target.value })} />
+              <input className="xray-input" placeholder="Years of experience" value={newMetric.label} onChange={(e) => setNewMetric({ ...newMetric, label: e.target.value })} />
+              <button type="button" className="xray-iconbtn" style={{ height: 44, width: 44 }} onClick={addMetric}><Plus className="h-4 w-4" /></button>
+            </div>
+          </Field>
+          <Field name="socialLinks" type={`{platform,url}[] · ${formData.socialLinks.length}`} renders="the hero & footer links" dirty={dirty("socialLinks")}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: formData.socialLinks.length ? 8 : 0 }}>
+              {formData.socialLinks.map((link: SocialLink, i: number) => (
+                <div key={i} className="xray-chip" style={{ justifyContent: "space-between", maxWidth: "100%" }}>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{link.platform} · {link.url}</span>
+                  <button type="button" onClick={() => set("socialLinks", formData.socialLinks.filter((_: any, j: number) => j !== i))} style={{ color: "#8FA3A0", display: "inline-flex", flex: "none" }}><X className="h-3 w-3" /></button>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <Popover open={openPlatformSelect} onOpenChange={setOpenPlatformSelect}>
                 <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-[200px] bg-transparent"
-                  >
-                    {newSocialLink.platform || "Select platform"}
-                  </Button>
+                  <Button variant="outline" className="bg-transparent" style={{ minWidth: 150 }}>{newSocialLink.platform || "Platform"}</Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[200px] p-0">
+                <PopoverContent className="w-[220px] p-0">
                   <Command>
-                    <CommandInput
-                      placeholder="Search platforms..."
-                      value={searchQuery}
-                      onValueChange={setSearchQuery}
-                    />
+                    <CommandInput placeholder="Search platforms..." value={searchQuery} onValueChange={setSearchQuery} />
                     <CommandList>
                       <CommandEmpty>No platform found.</CommandEmpty>
                       <CommandGroup>
-                        {platforms.map((platform) => (
-                          <CommandItem
-                            key={platform.name}
-                            onSelect={() => {
-                              setNewSocialLink({
-                                ...newSocialLink,
-                                platform: platform.name,
-                                icon: platform.icon,
-                              });
-                              setOpenPlatformSelect(false);
-                            }}
-                          >
-                            {platform.name}
-                          </CommandItem>
+                        {platforms.map((p) => (
+                          <CommandItem key={p.name} onSelect={() => { setNewSocialLink({ ...newSocialLink, platform: p.name, icon: p.icon }); setOpenPlatformSelect(false) }}>{p.name}</CommandItem>
                         ))}
                       </CommandGroup>
                     </CommandList>
                   </Command>
                 </PopoverContent>
               </Popover>
-              <Input
-                placeholder="Username or full URL"
-                value={newSocialLink.url}
+              <input className="xray-input" style={{ flex: "1 1 160px" }} placeholder="Username or full URL" value={newSocialLink.url}
                 onChange={(e) => {
-                  const platform = platforms.find(
-                    (p) => p.name === newSocialLink.platform
-                  );
-                  let url = e.target.value;
-                  if (platform && !url.startsWith("http")) {
-                    url = platform.urlPattern.replace(
-                      "[username]",
-                      e.target.value
-                    );
-                  }
-                  setNewSocialLink({ ...newSocialLink, url });
-                }}
-              />
-              <Button type="button" onClick={addSocialLink}>
-                Add
-              </Button>
+                  const platform = platforms.find((p) => p.name === newSocialLink.platform)
+                  let url = e.target.value
+                  if (platform && !url.startsWith("http")) url = platform.urlPattern.replace("[username]", e.target.value)
+                  setNewSocialLink({ ...newSocialLink, url })
+                }} />
+              <button type="button" className="xray-iconbtn" style={{ height: 44, width: 44 }} onClick={addSocialLink}><Plus className="h-4 w-4" /></button>
             </div>
-
-            <div className="space-y-2">
-              {formData.socialLinks.map((link: SocialLink, index: number) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-2 bg-secondary p-2 rounded"
-                >
-                  <span className="flex-1">{link.platform}</span>
-                  <span className="flex-1 truncate">{link.url}</span>
-                  <span className="flex-1">{link.icon}</span>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon"
-                    onClick={() => removeSocialLink(index)}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Saving..." : "Save Profile"}
-      </Button>
+          </Field>
+        </FieldTable>
+      </div>
     </form>
-  );
+  )
 }

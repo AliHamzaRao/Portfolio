@@ -4,6 +4,7 @@ import type React from "react"
 
 import { useEffect, useState } from "react"
 import AdminLayout from "@/components/admin/AdminLayout"
+import { Masthead, RenderTag } from "@/components/admin/xray-kit"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -179,128 +180,64 @@ export default function SocialsPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Manage Social Links</h1>
-        </div>
+      <div style={{ maxWidth: 880, margin: "0 auto" }}>
+        <Masthead collection="site / social links" meta={`${socialLinks.length} connected`} title="Social links" />
+        <div className="xray-sectlabel" style={{ marginBottom: 14 }}>renders the <span style={{ color: "#4BE3C1" }}>/ · contact</span> row &amp; footer</div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Add New Social Link</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex flex-col md:flex-row gap-4">
-                <div className="flex-1">
-                  <label className="block text-sm font-medium mb-1">Platform</label>
-                  <div className="relative">
-                    <Button
-                      variant="outline"
-                      className="w-full justify-between"
-                      onClick={() => setShowPlatformSelector(!showPlatformSelector)}
-                    >
-                      {newSocialLink.platform || "Select a platform"}
-                      <ChevronDown className="h-4 w-4 opacity-50" />
-                    </Button>
-
-                    {showPlatformSelector && (
-                      <Card className="absolute z-10 w-full mt-1 max-h-64 overflow-auto">
-                        <CardContent className="p-2">
-                          <div className="sticky top-0 bg-background p-2">
-                            <div className="relative">
-                              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                              <Input
-                                placeholder="Search platforms..."
-                                className="pl-8"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                              />
-                            </div>
-                          </div>
-                          <div className="mt-2 space-y-1">
-                            {filteredPlatforms.map((platform) => (
-                              <Button
-                                key={platform.name}
-                                variant="ghost"
-                                className="w-full justify-start"
-                                onClick={() => handleSelectPlatform(platform)}
-                              >
-                                {platform.name}
-                              </Button>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex-1">
-                  <label className="block text-sm font-medium mb-1">URL</label>
-                  <Input
-                    value={newSocialLink.url}
-                    onChange={(e) => setNewSocialLink({ ...newSocialLink, url: e.target.value })}
-                    placeholder="https://..."
-                  />
-                </div>
-
-                <div className="flex items-end">
-                  <Button onClick={handleAddSocialLink} disabled={!newSocialLink.platform || !newSocialLink.url}>
-                    <Plus className="mr-2 h-4 w-4" /> Add
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Social Links</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {socialLinks.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <p>You haven't added any social links yet.</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {socialLinks.map((link, index) => (
-                  <div key={index} className="flex items-center justify-between p-4 bg-muted rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 flex items-center justify-center bg-background rounded-full">
-                        {/* Use Simple Icons CDN for the icon */}
-                        <img
-                          src={`https://cdn.simpleicons.org/${link.icon}`}
-                          alt={link.platform}
-                          className="w-5 h-5"
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=20&width=20"
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <h3 className="font-medium">{link.platform}</h3>
-                        <a
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-muted-foreground hover:text-primary flex items-center"
-                        >
-                          {link.url}
-                          <ExternalLink className="ml-1 h-3 w-3" />
-                        </a>
+        <div className="xray-panel" style={{ padding: 18, marginBottom: 20 }}>
+          <div className="xray-sectlabel" style={{ marginBottom: 12 }}>Add a link</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+            <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+              <div style={{ position: "relative" }}>
+                <Button variant="outline" className="w-full justify-between" onClick={() => setShowPlatformSelector(!showPlatformSelector)}>
+                  {newSocialLink.platform || "Select a platform"}
+                  <ChevronDown className="h-4 w-4 opacity-50" />
+                </Button>
+                {showPlatformSelector && (
+                  <div style={{ position: "absolute", zIndex: 10, marginTop: 4, maxHeight: 256, width: "100%", overflow: "auto", borderRadius: 12, border: "1px solid #1E2830", background: "#0F1318", padding: 8, boxShadow: "0 20px 50px rgba(0,0,0,.5)" }}>
+                    <div style={{ position: "sticky", top: 0, background: "#0F1318", paddingBottom: 8 }}>
+                      <div style={{ position: "relative" }}>
+                        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="Search platforms..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                       </div>
                     </div>
-                    <Button variant="destructive" size="icon" onClick={() => handleRemoveSocialLink(index)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      {filteredPlatforms.map((platform) => (
+                        <Button key={platform.name} variant="ghost" className="w-full justify-start" onClick={() => handleSelectPlatform(platform)}>{platform.name}</Button>
+                      ))}
+                    </div>
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+            <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+              <Input value={newSocialLink.url} onChange={(e) => setNewSocialLink({ ...newSocialLink, url: e.target.value })} placeholder="https://..." />
+            </div>
+            <button className="xray-cta" onClick={handleAddSocialLink} disabled={!newSocialLink.platform || !newSocialLink.url} style={{ opacity: !newSocialLink.platform || !newSocialLink.url ? 0.5 : 1 }}><Plus className="h-4 w-4" /> Add</button>
+          </div>
+        </div>
+
+        {socialLinks.length === 0 ? (
+          <div className="xray-emptybox"><p className="xray-meta" style={{ margin: 0 }}>No social links yet.</p></div>
+        ) : (
+          <div className="xray-panel">
+            {socialLinks.map((link, index) => (
+              <div key={index} className="xray-row">
+                <div style={{ display: "flex", height: 38, width: 38, flex: "none", alignItems: "center", justifyContent: "center", borderRadius: 999, border: "1px solid #1E2830", background: "#0F1318" }}>
+                  <img src={`https://cdn.simpleicons.org/${link.icon}`} alt={link.platform} style={{ height: 18, width: 18 }} onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/placeholder.svg?height=20&width=20" }} />
+                </div>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="xray-title">{link.platform}</div>
+                  <a href={link.url} target="_blank" rel="noopener noreferrer" className="xray-meta" style={{ display: "inline-flex", alignItems: "center", gap: 4, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {link.url}<ExternalLink className="h-3 w-3" style={{ flex: "none" }} />
+                  </a>
+                </div>
+                <RenderTag>&lt;Social /&gt;</RenderTag>
+                <button className="xray-iconbtn danger" onClick={() => handleRemoveSocialLink(index)} aria-label="Remove"><Trash2 className="h-4 w-4" /></button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </AdminLayout>
   )
