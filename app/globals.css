@@ -187,3 +187,11 @@ body.custom-cursor select {
 .xray-dirtyflag{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:12px;color:#FF3D7F;display:inline-flex;align-items:center;gap:6px}
 .xray-save{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:0;background:#4BE3C1;color:#0B0D10;font-family:var(--font-mono),'JetBrains Mono',monospace;font-weight:600;font-size:13px;cursor:pointer}
 .xray-save:disabled{opacity:.5;cursor:default}
+
+/* Font family variables (loaded via Google Fonts <link> in app/layout.tsx; next/font removed for reliable production builds) */
+:root {
+  --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-manrope: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
