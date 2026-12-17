@@ -67,10 +67,7 @@ export default function EditExperiencePage({ params }: { params: { id: string } 
 
   return (
     <AdminLayout>
-      <div className="container mx-auto py-8">
-        <h1 className="text-2xl font-bold mb-6">Edit Experience</h1>
-        <ExperienceForm initialData={experience} onSubmit={handleSubmit} />
-      </div>
+      <ExperienceForm initialData={experience} onSubmit={handleSubmit} />
     </AdminLayout>
   )
 }

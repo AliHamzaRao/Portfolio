@@ -38,9 +38,9 @@ export function SkillModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="xray-admin sm:max-w-[600px] max-h-[90vh] overflow-y-auto" style={{ background: "#0B0D10", color: "#E6EEEC", border: "1px solid #1E2830" }}>
         <DialogHeader>
-          <DialogTitle>{skill ? "Edit Skill" : "Add New Skill"}</DialogTitle>
+          <DialogTitle style={{ fontFamily: "var(--font-display), 'Bricolage Grotesque', sans-serif" }}>{skill ? "Edit skill" : "New skill"}</DialogTitle>
         </DialogHeader>
         <SkillForm initialData={skill} onSubmit={handleSubmit} />
       </DialogContent>

@@ -11,6 +11,11 @@ const ProfileSchema = new mongoose.Schema({
     required: [true, "Please provide a title"],
     maxlength: [100, "Title cannot be more than 100 characters"],
   },
+  headline: {
+    type: String,
+    maxlength: [120, "Headline cannot be more than 120 characters"],
+    default: "",
+  },
   description: {
     type: String,
     required: [true, "Please provide a description"],

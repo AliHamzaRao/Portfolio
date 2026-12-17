@@ -3,6 +3,7 @@
 import type React from "react"
 
 import AdminLayout from "@/components/admin/AdminLayout"
+import { Masthead } from "@/components/admin/xray-kit"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/components/ui/use-toast"
@@ -144,13 +145,8 @@ export default function ResumePage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold">Resume Management</h1>
-            <p className="text-muted-foreground">Upload and manage your resume</p>
-          </div>
-        </div>
+      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+        <Masthead collection="site / resume" meta="PDF · the Download CV link" title="Résumé" />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">

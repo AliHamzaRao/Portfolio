@@ -7,10 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "migrate": "ts-node --project tsconfig.json scripts/migrate.ts"
+    "migrate": "ts-node --project tsconfig.json scripts/migrate.ts",
+    "seed:portfolio": "ts-node --project tsconfig.json scripts/seed-portfolio.ts"
   },
   "dependencies": {
-    "@vercel/blob": "^0.22.0",
     "@auth/core": "latest",
     "@emailjs/browser": "latest",
     "@hookform/resolvers": "^3.9.1",
@@ -44,6 +44,7 @@
     "@react-spring/web": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@vercel/blob": "^0.22.0",
     "autoprefixer": "^10.4.20",
     "bcryptjs": "latest",
     "class-variance-authority": "^0.7.1",
@@ -51,6 +52,8 @@
     "cmdk": "1.0.4",
     "dotenv": "^16.4.7",
     "embla-carousel-react": "8.5.1",
+    "framer-motion": "^10.16.4",
+    "html-to-image": "^1.11.13",
     "input-otp": "1.4.1",
     "lucide-react": "^0.454.0",
     "mongoose": "latest",
@@ -65,14 +68,13 @@
     "react-intersection-observer": "latest",
     "react-resizable-panels": "^2.1.7",
     "react-spring": "latest",
+    "react-type-animation": "^3.2.0",
     "recharts": "2.15.0",
     "sonner": "^1.7.1",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^0.9.6",
-    "zod": "^3.24.1",
-    "framer-motion": "^10.16.4",
-    "react-type-animation": "^3.2.0"
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/node": "^22",

@@ -116,3 +116,74 @@ body.custom-cursor select {
   cursor: none;
 }
 
+
+/* X-Ray admin — give every form the "inside the lens" treatment */
+.xray-admin label{font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:hsl(var(--muted-foreground))}
+.xray-admin h1,.xray-admin h2{font-family:var(--font-display),"Bricolage Grotesque",sans-serif;letter-spacing:-0.01em}
+.xray-admin input,.xray-admin textarea,.xray-admin select{font-size:14px}
+.xray-admin form{max-width:760px}
+
+/* ===== X-Ray admin "source" design kit ===== */
+.xray-eyebrow{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:12px;color:#8FA3A0}
+.xray-h1{margin:8px 0 0;font-family:var(--font-display),'Bricolage Grotesque',sans-serif;font-weight:600;font-size:46px;line-height:.95;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1px #4BE3C1}
+@supports not ((-webkit-text-stroke:1px #000)){.xray-h1{color:#4BE3C1}}
+.xray-cta{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:0;background:#4BE3C1;color:#0B0D10;font-family:var(--font-mono),'JetBrains Mono',monospace;font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;transition:filter .15s}
+.xray-cta:hover{filter:brightness(1.08)}
+.xray-ghostbtn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;border:1px solid #2A3A44;background:transparent;color:#E6EEEC;font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:13px;cursor:pointer;text-decoration:none}
+.xray-ghostbtn:hover{border-color:#4BE3C1}
+
+.xray-panel{border:1px solid #1E2830;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.012)}
+.xray-sectlabel{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;color:#8FA3A0;text-transform:uppercase}
+
+.xray-row{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid #141b20;transition:background .15s}
+.xray-row:last-child{border-bottom:0}
+.xray-row:hover{background:rgba(75,227,193,.035)}
+.xray-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#4BE3C1;opacity:0;transition:opacity .15s}
+.xray-row:hover::before{opacity:1}
+.xray-row.is-hidden{opacity:.5}
+.xray-row.drag-over{background:rgba(75,227,193,.08);box-shadow:inset 0 0 0 1px #4BE3C1}
+.xray-row .xray-grip{cursor:grab;color:#55656b}
+.xray-row .xray-grip:active{cursor:grabbing}
+
+.xray-idx{width:26px;flex:none;text-align:right;font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:11px;color:#55656b}
+.xray-title{font-family:var(--font-display),'Bricolage Grotesque',sans-serif;font-weight:600;font-size:15px;color:#E6EEEC;line-height:1.15}
+.xray-meta{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:11px;color:#8FA3A0}
+.xray-render{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:11px;color:#4BE3C1;white-space:nowrap}
+.xray-render.muted{color:#55656b}
+
+.xray-chip{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 9px;border-radius:999px;border:1px solid #23303A;font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.04em;color:#C9D6D3}
+.xray-dot{height:7px;width:7px;border-radius:999px}
+
+.xray-toggle{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.06em;padding:6px 10px;border-radius:999px;border:1px solid #23303A;background:transparent;cursor:pointer;transition:all .15s}
+.xray-toggle.on{color:#4BE3C1;border-color:rgba(75,227,193,.4)}
+.xray-toggle.off{color:#FF3D7F;border-color:rgba(255,61,127,.4)}
+
+.xray-iconbtn{display:inline-flex;align-items:center;justify-content:center;height:34px;width:34px;flex:none;border-radius:8px;border:1px solid #23303A;background:transparent;color:#C9D6D3;cursor:pointer;transition:all .15s}
+.xray-iconbtn:hover{border-color:#4BE3C1;color:#E6EEEC}
+.xray-iconbtn.danger:hover{border-color:#FF3D7F;color:#FF3D7F}
+
+.xray-thumb{height:50px;width:84px;flex:none;overflow:hidden;border-radius:8px;border:1px solid #1E2830;background:#0F1318;display:flex;align-items:center;justify-content:center}
+.xray-thumb img{height:100%;width:100%;object-fit:cover}
+.xray-emptybox{border:1px dashed #23303A;border-radius:16px;padding:48px 24px;text-align:center}
+
+.xray-dashcard{display:block;border:1px solid #1E2830;border-radius:14px;padding:16px;background:rgba(255,255,255,.012);text-decoration:none;color:#E6EEEC;transition:border-color .15s,background .15s}
+.xray-dashcard:hover{border-color:#4BE3C1;background:rgba(75,227,193,.04)}
+.xray-dashcard:hover .arrow{color:#4BE3C1}
+
+/* ===== X-Ray admin form "source table" ===== */
+.xray-fieldtable{border:1px solid #1E2830;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.012)}
+.xray-field{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:16px 18px;border-bottom:1px solid #141b20;align-items:start}
+.xray-field:last-child{border-bottom:0}
+.xray-field.dirty{background:rgba(255,61,127,.055)}
+.xray-fieldkey{display:flex;flex-direction:column;gap:3px;padding-top:11px}
+.xray-fieldkey .k{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:13px;color:#E6EEEC}
+.xray-fieldkey .t{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:11px;color:#8FA3A0}
+.xray-fieldval{display:flex;flex-direction:column;gap:6px;min-width:0}
+.xray-input,.xray-textarea,.xray-select{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #2A3A44;border-radius:8px;background:#0F1318;padding:0 12px;color:#E6EEEC;font-family:var(--font-inter),Inter,sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+.xray-textarea{padding:12px;min-height:96px;line-height:1.5;resize:vertical}
+.xray-input:focus,.xray-textarea:focus,.xray-select:focus{border-color:#4BE3C1}
+.xray-field.dirty .xray-input,.xray-field.dirty .xray-textarea,.xray-field.dirty .xray-select{border-color:#FF3D7F}
+.xray-hint{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:11px;color:#4BE3C1}
+.xray-dirtyflag{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:12px;color:#FF3D7F;display:inline-flex;align-items:center;gap:6px}
+.xray-save{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:0;background:#4BE3C1;color:#0B0D10;font-family:var(--font-mono),'JetBrains Mono',monospace;font-weight:600;font-size:13px;cursor:pointer}
+.xray-save:disabled{opacity:.5;cursor:default}

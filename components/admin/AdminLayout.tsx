@@ -1,187 +1,113 @@
 "use client"
 
 import type React from "react"
-
-import { useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
 import Link from "next/link"
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
-  SidebarInset,
-} from "@/components/ui/sidebar"
-import {
-  LayoutDashboard,
-  User,
-  Briefcase,
-  Code,
-  GraduationCap,
-  Award,
-  Settings,
-  LogOut,
-  FileText,
-  MessageSquare,
-  Globe,
-  ArrowLeft,
+  LayoutDashboard, User, Briefcase, Code, GraduationCap, Award,
+  Settings, LogOut, FileText, MessageSquare, Globe, ArrowLeft, ExternalLink,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { ThemeToggle } from "@/components/ui/theme-toggle"
+
+// X-Ray ("inside the lens") admin theme — overrides the shadcn tokens for this subtree,
+// so every admin page (projects, forms, etc.) adopts the dark inspection look.
+const XRAY_VARS = {
+  "--background": "220 13% 5%",
+  "--foreground": "160 18% 92%",
+  "--card": "220 8% 10%",
+  "--card-foreground": "160 18% 92%",
+  "--popover": "220 8% 10%",
+  "--popover-foreground": "160 18% 92%",
+  "--primary": "167 73% 59%",
+  "--primary-foreground": "220 13% 5%",
+  "--secondary": "220 8% 16%",
+  "--secondary-foreground": "160 18% 92%",
+  "--muted": "220 8% 14%",
+  "--muted-foreground": "165 11% 62%",
+  "--accent": "220 8% 16%",
+  "--accent-foreground": "160 18% 92%",
+  "--destructive": "345 85% 62%",
+  "--destructive-foreground": "0 0% 100%",
+  "--border": "202 22% 18%",
+  "--input": "202 22% 18%",
+  "--ring": "167 73% 59%",
+} as React.CSSProperties
+
+const MONO = "var(--font-mono), 'JetBrains Mono', monospace"
+const GRID = "repeating-linear-gradient(90deg, rgba(75,227,193,.05) 0 1px, transparent 1px 113px)"
+
+const COLLECTIONS = [
+  { href: "/admin/profile", label: "profile", icon: User },
+  { href: "/admin/projects", label: "projects", icon: Code },
+  { href: "/admin/experiences", label: "experiences", icon: Briefcase },
+  { href: "/admin/education", label: "education", icon: GraduationCap },
+  { href: "/admin/skills", label: "skills", icon: Award },
+  { href: "/admin/testimonials", label: "testimonials", icon: MessageSquare },
+  { href: "/admin/awards", label: "awards", icon: Award },
+]
+const SITE = [
+  { href: "/admin/socials", label: "social links", icon: Globe },
+  { href: "/admin/resume", label: "resume", icon: FileText },
+  { href: "/admin/settings", label: "theme & settings", icon: Settings },
+]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
-  const [open, setOpen] = useState(true)
+  const isActive = (p: string) => pathname === p || pathname?.startsWith(`${p}/`)
+  const showBack = pathname !== "/admin/dashboard"
 
-  const isActive = (path: string) => {
-    return pathname === path || pathname?.startsWith(`${path}/`)
-  }
-
-  const handleSignOut = async () => {
-    await signOut({ redirect: false })
-    router.push("/admin/login")
-  }
-
+  const handleSignOut = async () => { await signOut({ redirect: false }); router.push("/admin/login") }
   const handleBack = () => {
-    if (pathname?.includes("/new") || pathname?.includes("/[id]")) {
-      const parentPath = pathname.split("/").slice(0, -1).join("/")
-      router.push(parentPath)
-    } else {
-      router.push("/admin/dashboard")
-    }
+    if (pathname?.includes("/new") || /\/[0-9a-f]{8,}/.test(pathname || "")) router.push(pathname!.split("/").slice(0, -1).join("/"))
+    else router.push("/admin/dashboard")
   }
 
-  const showBackButton = pathname !== "/admin/dashboard"
+  const navItem = (item: { href: string; label: string; icon: any }) => {
+    const Icon = item.icon
+    const active = isActive(item.href)
+    return (
+      <Link key={item.href} href={item.href}
+        style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 10px", borderRadius: 8, fontSize: 13,
+          textDecoration: "none", fontFamily: MONO,
+          background: active ? "#4BE3C1" : "transparent", color: active ? "#0B0D10" : "#C9D6D3" }}>
+        <Icon className="h-4 w-4" style={{ opacity: active ? 1 : 0.7 }} />
+        <span>{item.label}</span>
+      </Link>
+    )
+  }
 
   return (
-    <SidebarProvider defaultOpen={true}>
-      <div className="flex min-h-screen w-full bg-muted/40">
-        <Sidebar className="border-r">
-          <SidebarHeader className="border-b px-6 py-3">
-            <Link href="/admin/dashboard" className="flex items-center gap-2">
-              <div className="rounded-md bg-primary p-1">
-                <LayoutDashboard className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-bold">Admin Panel</span>
-            </Link>
-          </SidebarHeader>
-          <SidebarContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/dashboard")}>
-                  <Link href="/admin/dashboard">
-                    <LayoutDashboard className="mr-2 h-5 w-5" />
-                    <span>Dashboard</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/profile")}>
-                  <Link href="/admin/profile">
-                    <User className="mr-2 h-5 w-5" />
-                    <span>Profile</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/projects")}>
-                  <Link href="/admin/projects">
-                    <Code className="mr-2 h-5 w-5" />
-                    <span>Projects</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/experiences")}>
-                  <Link href="/admin/experiences">
-                    <Briefcase className="mr-2 h-5 w-5" />
-                    <span>Experience</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/education")}>
-                  <Link href="/admin/education">
-                    <GraduationCap className="mr-2 h-5 w-5" />
-                    <span>Education</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/skills")}>
-                  <Link href="/admin/skills">
-                    <Award className="mr-2 h-5 w-5" />
-                    <span>Skills</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/testimonials")}>
-                  <Link href="/admin/testimonials">
-                    <MessageSquare className="mr-2 h-5 w-5" />
-                    <span>Testimonials</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/socials")}>
-                  <Link href="/admin/socials">
-                    <Globe className="mr-2 h-5 w-5" />
-                    <span>Social Links</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/resume")}>
-                  <Link href="/admin/resume">
-                    <FileText className="mr-2 h-5 w-5" />
-                    <span>Resume</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/admin/settings")}>
-                  <Link href="/admin/settings">
-                    <Settings className="mr-2 h-5 w-5" />
-                    <span>Settings</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarContent>
-          <SidebarFooter className="border-t p-4">
-            <div className="flex items-center justify-between">
-              <Button variant="outline" size="sm" onClick={handleSignOut} className="flex items-center gap-2">
-                <LogOut className="h-4 w-4" />
-                <span>Sign Out</span>
-              </Button>
-              <ThemeToggle />
-            </div>
-          </SidebarFooter>
-        </Sidebar>
-        <SidebarInset className="flex-1">
-          <div className="flex h-16 items-center border-b px-6">
-            <SidebarTrigger />
-            <div className="ml-4 text-lg font-medium">Portfolio Management</div>
-            <div className="ml-auto flex items-center gap-2">
-              {showBackButton && (
-                <Button variant="outline" size="sm" onClick={handleBack} className="flex items-center gap-2">
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>Back</span>
-                </Button>
-              )}
-            </div>
-          </div>
-          <main className="p-6 w-full">{children}</main>
-        </SidebarInset>
+    <div style={{ ...XRAY_VARS, minHeight: "100vh", display: "flex", flexWrap: "wrap", background: "#0B0D10", color: "#E6EEEC", fontFamily: "var(--font-inter), Inter, sans-serif" }}>
+      <nav aria-label="Admin" style={{ flex: "1 1 240px", maxWidth: "100%", boxSizing: "border-box", borderRight: "1px solid #1E2830", padding: "22px 16px", display: "flex", flexDirection: "column", gap: 4 }}>
+        <Link href="/admin/dashboard" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10, padding: "0 10px 20px" }}>
+          <span style={{ fontFamily: "var(--font-display), 'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 17, color: "#E6EEEC" }}>Ali Hamza Rao</span>
+          <span style={{ color: "#4BE3C1", fontFamily: MONO, fontSize: 13 }}>/ source</span>
+        </Link>
+        {navItem({ href: "/admin/dashboard", label: "dashboard", icon: LayoutDashboard })}
+        <div style={{ fontFamily: MONO, fontSize: 11, color: "#8FA3A0", padding: "16px 10px 6px" }}>COLLECTIONS</div>
+        {COLLECTIONS.map(navItem)}
+        <div style={{ fontFamily: MONO, fontSize: 11, color: "#8FA3A0", padding: "16px 10px 6px" }}>SITE</div>
+        {SITE.map(navItem)}
+        <a href="/" target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px", marginTop: 8, borderRadius: 8, fontFamily: MONO, fontSize: 13, color: "#8FA3A0", textDecoration: "none" }}>
+          <ExternalLink className="h-4 w-4" /> view site
+        </a>
+        <button type="button" onClick={handleSignOut} style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 8, padding: "10px", borderRadius: 8, border: "1px solid #23303A", background: "transparent", color: "#C9D6D3", fontFamily: MONO, fontSize: 13, cursor: "pointer" }}>
+          <LogOut className="h-4 w-4" /> sign out
+        </button>
+      </nav>
+
+      <div style={{ flex: "999 1 640px", minWidth: 0, display: "flex", flexDirection: "column", backgroundImage: GRID }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, height: 60, padding: "0 28px", borderBottom: "1px solid #1E2830" }}>
+          {showBack && (
+            <button type="button" onClick={handleBack} style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 38, padding: "0 14px", borderRadius: 999, border: "1px solid #23303A", background: "transparent", color: "#C9D6D3", fontFamily: MONO, fontSize: 12, cursor: "pointer" }}>
+              <ArrowLeft className="h-4 w-4" /> back
+            </button>
+          )}
+          <span style={{ fontFamily: MONO, fontSize: 12, color: "#8FA3A0", marginLeft: showBack ? 0 : 4 }}>admin · the inside of the lens</span>
+        </div>
+        <main className="xray-admin" style={{ padding: 28, width: "100%", boxSizing: "border-box" }}>{children}</main>
       </div>
-    </SidebarProvider>
+    </div>
   )
 }

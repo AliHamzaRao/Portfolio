@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import AdminLayout from "@/components/admin/AdminLayout"
+import { Masthead } from "@/components/admin/xray-kit"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -114,13 +115,9 @@ export default function SettingsPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Portfolio Settings</h1>
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? "Saving..." : "Save Changes"}
-          </Button>
-        </div>
+      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+        <Masthead collection="site / theme & settings" meta="presets visitors can pick" title="Settings"
+          actions={<button className="xray-save" onClick={handleSave} disabled={isSaving}>{isSaving ? "writing…" : "Save · PUT /api/settings"}</button>} />
 
         <Tabs defaultValue="colors">
           <TabsList className="grid w-full grid-cols-4">

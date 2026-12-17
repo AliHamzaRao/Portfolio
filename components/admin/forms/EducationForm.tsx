@@ -1,12 +1,9 @@
 "use client"
 
 import type React from "react"
-
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useRouter } from "next/navigation"
+import { useMemo, useState } from "react"
+import { FieldTable, Field, FormHead } from "@/components/admin/form-kit"
 
 interface EducationFormProps {
   initialData?: any
@@ -14,91 +11,59 @@ interface EducationFormProps {
 }
 
 export function EducationForm({ initialData, onSubmit }: EducationFormProps) {
-  const [formData, setFormData] = useState({
+  const router = useRouter()
+  const initial = useMemo(() => ({
     degree: initialData?.degree || "",
     institution: initialData?.institution || "",
     period: initialData?.period || "",
     description: initialData?.description || "",
-    order: initialData?.order || 0,
-  })
-
+    order: initialData?.order ?? 0,
+  }), [initialData])
+  const [formData, setFormData] = useState(initial)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const set = (k: string, v: any) => setFormData((f) => ({ ...f, [k]: v }))
+  const dirty = (k: keyof typeof initial) => (formData as any)[k] !== (initial as any)[k]
+  const dirtyCount = (Object.keys(initial) as (keyof typeof initial)[]).filter(dirty).length
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
-    try {
-      await onSubmit(formData)
-    } catch (error) {
-      console.error("Error submitting form:", error)
-    }
+    try { await onSubmit(formData) } catch (err) { console.error(err) }
     setIsSubmitting(false)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>Education Details</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="degree">Degree/Certification</label>
-            <Input
-              id="degree"
-              value={formData.degree}
-              onChange={(e) => setFormData({ ...formData, degree: e.target.value })}
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="institution">Institution</label>
-            <Input
-              id="institution"
-              value={formData.institution}
-              onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="period">Period</label>
-            <Input
-              id="period"
-              value={formData.period}
-              onChange={(e) => setFormData({ ...formData, period: e.target.value })}
-              required
-              placeholder="e.g., 2020 - 2024"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="description">Description</label>
-            <Textarea
-              id="description"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="order">Display Order</label>
-            <Input
-              id="order"
-              type="number"
-              value={formData.order}
-              onChange={(e) => setFormData({ ...formData, order: Number.parseInt(e.target.value) })}
-              required
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Saving..." : "Save Education"}
-      </Button>
+    <form onSubmit={handleSubmit}>
+      <div style={{ maxWidth: 860, margin: "0 auto" }}>
+        <FormHead
+          collection="collection / education"
+          title={initialData?._id ? "Edit entry" : "New entry"}
+          isEdit={!!initialData?._id}
+          recordId={initialData?._id}
+          endpoint="/api/education"
+          dirtyCount={dirtyCount}
+          submitting={isSubmitting}
+          onDiscard={() => router.push("/admin/education")}
+        />
+        <FieldTable>
+          <Field name="degree" type="string · required" renders="the entry title" dirty={dirty("degree")}>
+            <input className="xray-input" value={formData.degree} onChange={(e) => set("degree", e.target.value)} required />
+          </Field>
+          <Field name="institution" type="string · required" renders="the institution line" dirty={dirty("institution")}>
+            <input className="xray-input" value={formData.institution} onChange={(e) => set("institution", e.target.value)} required />
+          </Field>
+          <Field name="period" type="string" renders="· period in the meta" dirty={dirty("period")}>
+            <input className="xray-input" value={formData.period} onChange={(e) => set("period", e.target.value)} placeholder="e.g. 2016 – 2020" />
+          </Field>
+          <Field name="description" type="text" renders="supporting line" dirty={dirty("description")}>
+            <textarea className="xray-textarea" value={formData.description} onChange={(e) => set("description", e.target.value)} />
+          </Field>
+          <Field name="order" type="number" renders="sort position (0 = top)" dirty={dirty("order")}>
+            <input className="xray-input" type="number" value={formData.order} onChange={(e) => set("order", Number.parseInt(e.target.value) || 0)} />
+          </Field>
+        </FieldTable>
+      </div>
     </form>
   )
 }
-
