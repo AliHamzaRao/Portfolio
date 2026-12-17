@@ -1,7 +1,7 @@
 import type React from "react"
 import "./globals.css"
 import type { Metadata } from "next"
-import { Inter, Manrope, JetBrains_Mono, Bricolage_Grotesque, Fraunces, Inter_Tight } from "next/font/google"
+import { Inter, Manrope, JetBrains_Mono, Bricolage_Grotesque } from "next/font/google"
 import Providers from "@/components/providers/Providers"
 import { Toaster } from "@/components/ui/toaster"
 
@@ -19,20 +19,7 @@ const manrope = Manrope({
 })
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
   variable: "--font-display",
-  display: "swap",
-})
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-fraunces",
-  display: "swap",
-})
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-tight",
   display: "swap",
 })
 const jetbrainsMono = JetBrains_Mono({
@@ -57,7 +44,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable} ${bricolage.variable} ${fraunces.variable} ${interTight.variable}`}
+      className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable} ${bricolage.variable}`}
     >
       <body className="font-sans antialiased">
         <Providers>
